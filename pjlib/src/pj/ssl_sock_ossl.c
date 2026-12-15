@@ -1971,9 +1971,12 @@ static pj_bool_t parse_ossl_asn1_time(pj_time_val *tv, pj_bool_t *gmt,
     pj_parsed_time pt;
     int i;
 
-    utc = tm->type == V_ASN1_UTCTIME;
-    p = (char*)tm->data;
-    len = tm->length;
+    /* ASN1_STRING é opaco a partir do OpenSSL 4.0: usar os acessores,
+     * disponíveis desde o OpenSSL 1.1.0.
+     */
+    utc = ASN1_STRING_type(tm) == V_ASN1_UTCTIME;
+    p = (char*)ASN1_STRING_get0_data(tm);
+    len = (unsigned)ASN1_STRING_length(tm);
     end = p + len - 1;
 
     /* GMT */
